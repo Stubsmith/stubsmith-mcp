@@ -1,0 +1,56 @@
+{
+  "name": "stubsmith-mcp",
+  "version": "0.1.0",
+  "description": "Read-only MCP server for Stubsmith: lets coding agents read your recorded, masked API traffic and replay bundles",
+  "license": "MIT",
+  "type": "module",
+  "mcpName": "io.github.Stubsmith/stubsmith-mcp",
+  "bin": {
+    "stubsmith-mcp": "dist/index.js",
+    "stubsmith-mcp-http": "dist/http-main.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "testing",
+    "fixtures",
+    "replay",
+    "stubsmith"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stubsmith/stubsmith-mcp.git"
+  },
+  "homepage": "https://stubsmith.dev",
+  "bugs": {
+    "url": "https://github.com/Stubsmith/stubsmith-mcp/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "stubsmith": "^0.2.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

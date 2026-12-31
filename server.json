@@ -1,0 +1,37 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Stubsmith/stubsmith-mcp",
+  "title": "Stubsmith",
+  "description": "Read-only: give coding agents your recorded, masked API responses to write tests that replay them.",
+  "websiteUrl": "https://docs.stubsmith.dev/coding-agents/",
+  "repository": {
+    "url": "https://github.com/Stubsmith/stubsmith-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "stubsmith-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "STUBSMITH_API_KEY",
+          "description": "Your Stubsmith project key. Keep it in this env var, never in a prompt.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "STUBSMITH_API_URL",
+          "description": "Stubsmith API URL. Leave unset for the hosted service.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
