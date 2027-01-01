@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+All five tools now report `openWorldHint: false`, because they only read your
+own Stubsmith project. Four of them reported `true` before.
+
 ## 0.1.0
 
 First release: a local, read-only MCP server with five tools

@@ -52,13 +52,18 @@ beforeEach(async () => {
 afterEach(() => hosted.close());
 
 describe("hosted transport", () => {
-  it("lists exactly the read tools, each titled and read-only", async () => {
+  it("lists exactly the read tools, each titled and with the exact read-only hints", async () => {
     const client = await connectHttp(hosted.url, TOKEN_A);
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([...ALLOWED_TOOLS].sort());
     for (const t of tools) {
       expect(t.title, t.name).toBeTruthy();
-      expect(t.annotations?.readOnlyHint, t.name).toBe(true);
+      expect(t.annotations, t.name).toEqual({
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      });
     }
   });
 
@@ -240,20 +245,28 @@ describe("hosted transport", () => {
     const sockets: Array<ReturnType<typeof trickle>> = [];
     const settled = (n: number) => sockets.slice(n).map((s) => s.done);
     try {
-      // One grant: past MAX_BODY_READS_PER_GRANT its extra sockets are turned away at once.
-      for (let i = 0; i < MAX_BODY_READS_PER_GRANT + 3; i++) sockets.push(trickle(hosted.url, TOKEN_A));
-      for (const line of await Promise.all(settled(MAX_BODY_READS_PER_GRANT))) expect(line).toMatch(/^HTTP\/1\.1 503/);
+      // One grant: past MAX_BODY_READS_PER_GRANT its extra sockets are turned away at once, whichever they are.
+      const closed: string[] = [];
+      for (let i = 0; i < MAX_BODY_READS_PER_GRANT + 3; i++) {
+        const s = trickle(hosted.url, TOKEN_A);
+        sockets.push(s);
+        void s.done.then((line) => closed.push(line));
+      }
+      while (closed.length < 3) await new Promise((r) => setTimeout(r, 5));
+      expect(closed).toHaveLength(3);
+      for (const line of closed) expect(line).toMatch(/^HTTP\/1\.1 503/);
       expect((await post(hosted.url, CALL_LIST, TOKEN_B)).status).toBe(200);
 
-      // Many grants: past MAX_BODY_READS overall, even a fresh grant is turned away.
+      // Many grants: past MAX_BODY_READS overall, even a fresh grant is turned away. They come one
+      // grant at a time: a burst past MAX_INTROSPECTIONS is turned away before it is introspected.
       const grants = MAX_BODY_READS / MAX_BODY_READS_PER_GRANT;
       for (let g = 0; g < grants; g++) {
         const tok = `sst_at_SENTINEL_many_${g}`;
         internal.tokens.set(tok, { token_id: `tid-m${g}`, grant_id: `grant-m${g}`, active: true });
+        const before = internal.introspections.length;
         for (let i = 0; i < MAX_BODY_READS_PER_GRANT; i++) sockets.push(trickle(hosted.url, tok));
+        while (internal.introspections.length < before + MAX_BODY_READS_PER_GRANT) await new Promise((r) => setTimeout(r, 5));
       }
-      const before = internal.introspections.length;
-      while (internal.introspections.length < before + MAX_BODY_READS) await new Promise((r) => setTimeout(r, 5));
       await new Promise((r) => setTimeout(r, 50));
       const extra = await post(hosted.url, CALL_LIST, TOKEN_B);
       expect([extra.status, extra.headers.get("retry-after")]).toEqual([503, "1"]);

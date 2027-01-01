@@ -1,6 +1,6 @@
 {
   "name": "stubsmith-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read-only MCP server for Stubsmith: lets coding agents read your recorded, masked API traffic and replay bundles",
   "license": "MIT",
   "type": "module",

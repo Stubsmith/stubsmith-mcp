@@ -21,12 +21,16 @@ describe("registered tools", () => {
     expect([...ALLOWED_TOOLS].sort()).toEqual(READ_TOOLS);
   });
 
-  it("marks every tool read-only and non-destructive", async () => {
+  it("gives every tool the exact read-only, closed-world hints", async () => {
     const client = await connect(api.url);
     const { tools } = await client.listTools();
     for (const t of tools) {
-      expect(t.annotations?.readOnlyHint, t.name).toBe(true);
-      expect(t.annotations?.destructiveHint, t.name).toBe(false);
+      expect(t.annotations, t.name).toEqual({
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      });
     }
   });
 
